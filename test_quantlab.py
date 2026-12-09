@@ -24,3 +24,8 @@ class QuantizationTests(unittest.TestCase):
         for values in ([], [inf]):
             with self.assertRaises(ValueError):
                 quantize(values)
+
+    def test_subnormal_nonzero_weights(self):
+        tiny = float.fromhex("0x0.0000000000001p-1022")
+        for mode in ("symmetric", "asymmetric"):
+            self.assertEqual(quantize([-tiny, 0, tiny], mode).dequantize(), [-tiny, 0, tiny])

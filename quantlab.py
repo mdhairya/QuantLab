@@ -22,12 +22,13 @@ def quantize(values, mode="symmetric"):
         raise ValueError("Expected nonempty finite weights")
     if mode == "symmetric":
         low, high = -127, 127
-        scale = max(map(abs, values)) / 127 or 1.0
+        peak = max(map(abs, values))
+        scale = peak / 127 or peak or 1.0
         zero = 0
     elif mode == "asymmetric":
         low, high = -128, 127
         minimum, maximum = min(0, min(values)), max(0, max(values))
-        scale = maximum / 255 - minimum / 255 or 1.0
+        scale = maximum / 255 - minimum / 255 or max(maximum, -minimum) or 1.0
         zero = max(low, min(high, round(low - minimum / scale)))
     else:
         raise ValueError("Expected symmetric or asymmetric")
